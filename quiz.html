@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>أسئلة عن حياتي</title>
+
+<style>
+body{
+margin:0;
+font-family:tahoma;
+background:linear-gradient(45deg,#002b1f,#004d33,#001f14);
+background-size:400% 400%;
+animation:bg 10s infinite;
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+color:white;
+}
+
+@keyframes bg{
+0%{background-position:0% 50%}
+50%{background-position:100% 50%}
+100%{background-position:0% 50%}
+}
+
+.box{
+background:rgba(0,0,0,.6);
+padding:25px;
+border-radius:20px;
+width:380px;
+text-align:center;
+animation:fade 1s;
+}
+
+h1{
+font-size:34px;
+color:#00ff66;
+text-shadow:
+0 0 10px #00ff66,
+0 0 20px #00ff66,
+0 0 40px #00ff66;
+animation:glow 2s infinite alternate;
+}
+
+@keyframes glow{
+from{opacity:0.7}
+to{opacity:1}
+}
+
+.welcome{
+display:block;
+font-size:18px;
+color:#7dffb3;
+}
+
+.info{
+margin:10px 0;
+font-size:18px;
+color:#00ff66;
+}
+
+button{
+width:100%;
+padding:12px;
+margin:8px 0;
+border:none;
+border-radius:10px;
+font-size:16px;
+cursor:pointer;
+background:#00ff66;
+transition:.3s;
+}
+
+button:hover{
+transform:scale(1.05);
+background:#66ff99;
+}
+
+#next{
+display:none;
+background:#28a745;
+color:white;
+}
+
+@keyframes fade{
+from{opacity:0;transform:translateY(20px)}
+to{opacity:1;transform:translateY(0)}
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+<h1>
+إسلام
+<span class="welcome">يرحب بكم</span>
+</h1>
+
+<p class="info">
+النقاط: <span id="score">0</span> |
+السؤال: <span id="current">1</span> / <span id="total">0</span>
+</p>
+
+<p id="q"></p>
+<div id="a"></div>
+
+<button id="next" onclick="nextQ()">التالي ➡️</button>
+</div>
+
+<script>
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function sound(freq){
+const osc = audioCtx.createOscillator();
+const gain = audioCtx.createGain();
+osc.connect(gain);
+gain.connect(audioCtx.destination);
+osc.frequency.value = freq;
+osc.start();
+gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.3);
+}
+
+/* 20 سؤال */
+const quiz=[
+["اسمي إيه؟",["محمد","إسلام","أحمد"],1],
+["بحب الألعاب؟",["أيوه","لا","شوية"],0],
+["ألعب روبلوكس؟",["نعم","لا","نادر"],0],
+["لوني المفضل؟",["أخضر","أزرق","أحمر"],0],
+["بحب السهر؟",["أيوه","لا","حسب"],0],
+["بحب الشتاء؟",["نعم","لا","محتار"],0],
+["أكتر حاجة بحبها؟",["ألعاب","نوم","أكل"],0],
+["بحب القهوة؟",["أيوه","لا","أحيانًا"],2],
+["بحب البحر؟",["نعم","لا","مش قوي"],0],
+["بحب الأفلام؟",["نعم","لا","أحيانًا"],0],
+["بحب الكورة؟",["نعم","لا","أحيانًا"],0],
+["بحب السوشيال؟",["أيوه","لا","قليل"],0],
+["بحب الميوزك؟",["نعم","لا","حسب"],0],
+["بحب السفر؟",["نعم","لا","نفسي"],2],
+["بحب الكمبيوتر؟",["أيوه","لا","عادي"],0],
+["بحب البيتزا؟",["أيوه","لا","مش قوي"],0],
+["بحب الرياضة؟",["نعم","لا","أحيانًا"],0],
+["أكتر لون بحبه؟",["أخضر","أزرق","أحمر"],0],
+["بحب النوم متأخر؟",["نعم","لا","شوية"],0],
+["بحب الحلويات؟",["أيوه","لا","حسب"],0]
+];
+
+let i=0, score=0;
+
+const q=document.getElementById("q");
+const a=document.getElementById("a");
+const next=document.getElementById("next");
+const scoreText=document.getElementById("score");
+const current=document.getElementById("current");
+const total=document.getElementById("total");
+
+total.innerText = quiz.length;
+
+function load(){
+q.innerText=quiz[i][0];
+a.innerHTML="";
+next.style.display="none";
+current.innerText = i + 1;
+
+quiz[i][1].forEach((text,n)=>{
+let b=document.createElement("button");
+b.innerText=text;
+b.onclick=()=>check(n);
+a.appendChild(b);
+});
+}
+
+function check(n){
+if(n===quiz[i][2]){
+score++;
+scoreText.innerText=score;
+sound(800); // ✔️ صوت صح
+}else{
+sound(200); // ❌ صوت غلط
+}
+next.style.display="block";
+}
+
+function nextQ(){
+i++;
+if(i<quiz.length){
+load();
+}else{
+document.querySelector(".box").innerHTML=
+`<h2 style="color:#00ff66">🎉 خلصت</h2>
+<p>درجتك ${score} / ${quiz.length}</p>`;
+}
+}
+
+load();
+</script>
+
+</body>
+</html>
+
